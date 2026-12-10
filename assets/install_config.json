@@ -314,7 +314,8 @@
     "中飞刷机助手.exe": "zhongfei.ico",
     "control.exe": "sys_cpl.ico",
     "短剧播放器.exe": "duanju.ico",
-    "deepseek harness.exe": "deepseek.ico"
+    "deepseek harness.exe": "deepseek.ico",
+    "随身听书.exe": "tingshu.ico"
   },
   "folder_icon": "folder.ico",
   "system_icons": {
@@ -652,7 +653,8 @@
     "中飞刷机助手.exe": "l_zhongfei.ico",
     "control.exe": "l_sys_cpl.ico",
     "短剧播放器.exe": "l_duanju.ico",
-    "deepseek harness.exe": "l_deepseek.ico"
+    "deepseek harness.exe": "l_deepseek.ico",
+    "随身听书.exe": "l_tingshu.ico"
   },
   "folder_icon_light": "l_folder.ico",
   "system_icons_light": {

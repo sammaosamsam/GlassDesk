@@ -50,6 +50,7 @@ function Ico-Name([string]$exe) {
 $script:nameIcons = @{
     '微信' = 'wechat.ico'
     '控制面板' = 'sys_cpl.ico'
+    'Nmap - Zenmap GUI' = 'nmap.ico'
 }
 function Ico-NameByName([string]$base) {
     $v = $script:nameIcons[$base]
@@ -72,7 +73,8 @@ function Apply-ShortcutIcons {
             try {
                 $sc  = $ws.CreateShortcut($_.FullName)
                 $exe = [System.IO.Path]::GetFileName($sc.TargetPath)
-                $ico = if ($exe -ne '') { Ico-Name $exe } else { Ico-NameByName $_.BaseName }
+                $ico = if ($exe -ne '') { Ico-Name $exe } else { $null }
+                if (-not $ico) { $ico = Ico-NameByName $_.BaseName }
                 if ($ico -and (Test-Path -LiteralPath (Join-Path $icd $ico))) {
                     $sc.IconLocation = (Icon-Path $ico)
                     $sc.Save()
@@ -678,6 +680,26 @@ function Set-Style([bool]$light) {
 
 $script:darkBtn = New-Btn '深色风格' 24 356 100 32 $COL_PANEL { Set-Style $false }
 $script:lightBtn = New-Btn '浅色风格' 132 356 100 32 $COL_PANEL { Set-Style $true }
+
+$script:fenceBtn = New-Btn '桌面整理' 24 392 210 26 $COL_PANEL {
+    $fence = Join-Path $PACK 'desk_fence.ps1'
+    $rst   = Join-Path $PACK 'fence_restore.ps1'
+    $procs = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+               Where-Object { $_.CommandLine -like '*desk_fence.ps1*' })
+    if ($procs.Count -gt 0) {
+        foreach ($p in $procs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep -Milliseconds 600
+        Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',("`"" + $rst + "`"") -WindowStyle Hidden
+        $script:fenceBtn.Text = '启动桌面整理'
+        Log '桌面整理已关闭，系统桌面图标已恢复'
+    } else {
+        Start-Process powershell.exe -ArgumentList '-NoProfile','-Sta','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',("`"" + $fence + "`"") -WindowStyle Hidden
+        $script:fenceBtn.Text = '关闭桌面整理'
+        Log '桌面整理已启动：双击图标打开，拖动图标可换盒子，右键盒子可重命名 / 新建'
+        Log '想退出整理：右键桌面空白处 → 退出并恢复桌面图标，或再点一次本按钮'
+    }
+}
+$script:fenceBtn.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 9)
 
 $wpBtn = New-Btn '应用壁纸' 508 368 78 27 $COL_BLUE {
     $w = $combo.SelectedItem
